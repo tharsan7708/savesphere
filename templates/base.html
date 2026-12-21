@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SaveSphere{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+{% if session.get('user_id') %}
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">S</span><span>SaveSphere</span></a>
+    <div class="side-label">WORKSPACE</div>
+    <a class="side-link active" href="{{ url_for('dashboard') }}"><span>▦</span> Dashboard</a>
+    <div class="sidebar-bottom"><a class="side-link logout-link" href="{{ url_for('logout') }}"><span>↪</span> Log out</a></div>
+  </aside>
+  <main class="main-area">
+    <header class="topbar">
+      <div class="mobile-brand"><span class="brand-mark">S</span> SaveSphere</div>
+      <div class="topbar-spacer"></div>
+      <div class="profile-chip"><span class="avatar">{{ session.get('username','U')[:1]|upper }}</span><span>{{ session.get('username','User') }}</span></div>
+    </header>
+    {% endif %}
+    <section class="{% if session.get('user_id') %}page-content{% else %}auth-page{% endif %}">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </section>
+    {% if session.get('user_id') %}</main></div>{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
