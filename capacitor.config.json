@@ -1,0 +1,8 @@
+{
+  "appId": "com.tharsan7708.savesphere",
+  "appName": "SaveSphere",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
