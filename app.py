@@ -163,6 +163,7 @@ def dashboard():
         month=month,
         year=year,
         current_year=date.today().year,
+        today=date.today().isoformat(),
         categories=CATEGORIES,
     )
 
