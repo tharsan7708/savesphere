@@ -18,7 +18,7 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {getFirestore,collection,addDoc,query,orderBy,onSnapshot,deleteDoc,doc,serverTimestamp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-const firebaseConfig={apiKey:"AIzaSyBunYiMjXjW_gdKD2Yoz7B1WwvMIFosUTs",authDomain:"savesphere-007.firebaseapp.com",projectId:"savesphere-007",storageBucket:"savesphere-007.firebasestorage.app",messagingSenderId:"780187132086",appId:"1:780187132086:web:ae620c8c4957d8b61bc617"};
+const firebaseConfig={apiKey:"AIzaSyBunYiMjXjW_gdKD2Yozz1B8wvMIFosUTs",authDomain:"savesphere-007.firebaseapp.com",projectId:"savesphere-007",storageBucket:"savesphere-007.firebasestorage.app",messagingSenderId:"780187132086",appId:"1:780187132086:web:ae620c8c4957d8b61bc617"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id);let register=false,all=[],chart;
 function message(s){$('authMessage').textContent=s;$('authMessage').className='notice'}
