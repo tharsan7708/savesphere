@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'package.json'
       - 'capacitor.config.json'
+      - 'savesphere-icon.webp'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -36,6 +37,21 @@ jobs:
 
       - name: Generate Android project
         run: npx cap add android
+
+      - name: Prepare SaveSphere launcher icon
+        run: |
+          python3 -m pip install Pillow
+          mkdir -p assets
+          python3 - <<'PY'
+          from PIL import Image
+          image = Image.open("savesphere-icon.webp").convert("RGBA")
+          image.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+          canvas = Image.new("RGBA", (1024, 1024), (248, 250, 247, 255))
+          canvas.alpha_composite(image, ((1024-image.width)//2, (1024-image.height)//2))
+          canvas.save("assets/icon-only.png")
+          canvas.save("assets/icon-foreground.png")
+          PY
+          npx capacitor-assets generate --android
 
       - name: Add Android notification permissions
         run: |
