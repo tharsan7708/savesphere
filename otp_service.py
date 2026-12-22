@@ -86,17 +86,21 @@ def request_password_reset():
     if request.method == "OPTIONS":
         return ("", 204)
     data = request.get_json(silent=True) or {}
-    username = str(data.get("username", "")).strip().lower()
-    if not username or len(username) > 30:
+    email = str(data.get("email", "")).strip().lower()
+    if not email or len(email) > 254 or "@" not in email:
         return jsonify({"message": "If the account exists, a verification code will be sent."}), 200
 
     try:
         db = get_db()
-        user_doc = db.collection("usernames").document(username).get()
-        if not user_doc.exists:
+        matches = list(db.collection("usernames").where("email", "==", email).limit(1).stream())
+        if not matches:
             return jsonify({"message": "If the account exists, a verification code will be sent."}), 200
-        account = user_doc.to_dict() or {}
-        uid, email, registered_username = account.get("uid"), account.get("email"), account.get("username", username)
+        account = matches[0].to_dict() or {}
+        username = matches[0].id
+        uid, registered_email, registered_username = account.get("uid"), account.get("email"), account.get("username", username)
+        if registered_email and registered_email.strip().lower() != email:
+            return jsonify({"message": "If the account exists, a verification code will be sent."}), 200
+        email = registered_email
         if not uid or not email:
             return jsonify({"message": "Unable to process this account. Please contact support."}), 400
 
@@ -124,20 +128,24 @@ def verify_password_reset():
     if request.method == "OPTIONS":
         return ("", 204)
     data = request.get_json(silent=True) or {}
-    username = str(data.get("username", "")).strip().lower()
+    email = str(data.get("email", "")).strip().lower()
     code = str(data.get("otp", "")).strip()
     new_password = str(data.get("new_password", ""))
-    if not username or not code.isdigit() or len(code) != 6:
-        return jsonify({"message": "Enter the username and the 6-digit code."}), 400
+    if not email or not code.isdigit() or len(code) != 6:
+        return jsonify({"message": "Enter the registered email and the 6-digit code."}), 400
     if len(new_password) < 8:
         return jsonify({"message": "New password must contain at least 8 characters."}), 400
 
     try:
         db = get_db()
-        user_doc = db.collection("usernames").document(username).get()
-        if not user_doc.exists:
+        matches = list(db.collection("usernames").where("email", "==", email).limit(1).stream())
+        if not matches:
             return jsonify({"message": "Invalid or expired code. Request a new one."}), 400
-        uid = (user_doc.to_dict() or {}).get("uid")
+        user_doc = matches[0]
+        account = user_doc.to_dict() or {}
+        if str(account.get("email", "")).strip().lower() != email:
+            return jsonify({"message": "Invalid or expired code. Request a new one."}), 400
+        uid = account.get("uid")
         if not uid:
             return jsonify({"message": "Invalid or expired code. Request a new one."}), 400
 
