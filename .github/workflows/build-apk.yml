@@ -39,7 +39,19 @@ jobs:
 
       - name: Add Android notification permissions
         run: |
-          sed -i 's#<manifest#<manifest\\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />#' android/app/src/main/AndroidManifest.xml
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          path = "android/app/src/main/AndroidManifest.xml"
+          tree = ET.parse(path)
+          root = tree.getroot()
+          ns = "{http://schemas.android.com/apk/res/android}"
+          existing = {item.get(ns + "name") for item in root.findall("uses-permission")}
+          for permission in ("android.permission.POST_NOTIFICATIONS", "android.permission.SCHEDULE_EXACT_ALARM"):
+              if permission not in existing:
+                  ET.SubElement(root, "uses-permission", {ns + "name": permission})
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          PY
 
       - name: Sync Android project
         run: npx cap sync android
