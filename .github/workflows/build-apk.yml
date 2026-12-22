@@ -52,6 +52,11 @@ jobs:
           canvas.save("assets/icon-foreground.png")
           PY
           npx capacitor-assets generate --android
+          mkdir -p android/app/src/main/res/mipmap-mdpi
+          python3 - <<'PY'
+          from PIL import Image
+          Image.new("RGB", (108, 108), (248, 250, 247)).save("android/app/src/main/res/mipmap-mdpi/ic_launcher_background.png")
+          PY
 
       - name: Add Android notification permissions
         run: |
