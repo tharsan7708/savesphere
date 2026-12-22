@@ -37,6 +37,10 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Add Android notification permissions
+        run: |
+          sed -i 's#<manifest#<manifest\\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />#' android/app/src/main/AndroidManifest.xml
+
       - name: Sync Android project
         run: npx cap sync android
 
