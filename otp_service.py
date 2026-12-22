@@ -13,7 +13,7 @@ from firebase_admin import auth, credentials, firestore
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
-ALLOWED_ORIGINS = {origin.strip() for origin in os.environ.get("ALLOWED_ORIGIN", "https://tharsan7708.github.io,capacitor://localhost,http://localhost").split(",") if origin.strip()}
+ALLOWED_ORIGINS = {origin.strip() for origin in os.environ.get("ALLOWED_ORIGIN", "https://tharsan7708.github.io,capacitor://localhost,http://localhost,https://localhost").split(",") if origin.strip()}
 OTP_TTL_SECONDS = 300
 MAX_ATTEMPTS = 5
 
