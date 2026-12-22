@@ -8,7 +8,7 @@ on:
       - 'index.html'
       - 'package.json'
       - 'capacitor.config.json'
-      - 'savesphere-icon.webp'
+      - 'Savasphere-logo.png'
       - '.github/workflows/build-apk.yml'
 
 jobs:
@@ -44,7 +44,7 @@ jobs:
           mkdir -p assets
           python3 - <<'PY'
           from PIL import Image
-          image = Image.open("savesphere-icon.webp").convert("RGBA")
+          image = Image.open("Savasphere-logo.png").convert("RGBA")
           image.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
           canvas = Image.new("RGBA", (1024, 1024), (248, 250, 247, 255))
           canvas.alpha_composite(image, ((1024-image.width)//2, (1024-image.height)//2))
