@@ -1,3 +1,4 @@
 Flask>=3.1,<4
 gunicorn>=23,<24
 mysql-connector-python>=9,<10
+firebase-admin>=6.6,<8
