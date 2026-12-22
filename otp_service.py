@@ -3,10 +3,9 @@ import hmac
 import json
 import os
 import secrets
-import smtplib
-import ssl
+import urllib.error
+import urllib.request
 from datetime import datetime, timedelta, timezone
-from email.message import EmailMessage
 
 import firebase_admin
 from firebase_admin import auth, credentials, firestore
@@ -41,29 +40,37 @@ def otp_digest(uid, code):
 
 
 def send_otp_email(to_email, username, code):
-    sender = os.environ["SMTP_EMAIL"]
-    password = os.environ["SMTP_APP_PASSWORD"].replace(" ", "")
-    message = EmailMessage()
-    message["Subject"] = "Your SaveSphere password reset code"
-    message["From"] = f"SaveSphere <{sender}>"
-    message["To"] = to_email
-    message.set_content(
-        f"Hello {username},\n\n"
-        "We received a request to reset your SaveSphere password.\n\n"
-        f"Your one-time verification code is: {code}\n\n"
-        "This code expires in 5 minutes and can only be used once. "
-        "If you did not request this reset, you can ignore this email.\n\n"
-        "— SaveSphere Team"
-    )
-    context = ssl.create_default_context()
-    with smtplib.SMTP(os.environ.get("SMTP_HOST", "smtp.gmail.com"),
-                      int(os.environ.get("SMTP_PORT", "587")), timeout=20) as server:
-        server.ehlo()
-        server.starttls(context=context)
-        server.ehlo()
-        server.login(sender, password)
-        server.send_message(message)
+    api_key = os.environ.get("BREVO_API_KEY", "").strip()
+    sender_email = os.environ.get("BREVO_SENDER_EMAIL", "").strip()
+    if not api_key or not sender_email:
+        raise RuntimeError("BREVO_API_KEY and BREVO_SENDER_EMAIL must be configured")
 
+    payload = {
+        "sender": {"name": "SaveSphere", "email": sender_email},
+        "to": [{"email": to_email, "name": username}],
+        "subject": "Your SaveSphere password reset code",
+        "textContent": (
+            f"Hello {username},\n\n"
+            "We received a request to reset your SaveSphere password.\n\n"
+            f"Your one-time verification code is: {code}\n\n"
+            "This code expires in 5 minutes and can only be used once. "
+            "If you did not request this reset, you can ignore this email.\n\n"
+            "— SaveSphere Team"
+        ),
+    }
+    req = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"api-key": api_key, "accept": "application/json", "content-type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=25) as response:
+            if response.status not in (200, 201, 202):
+                raise RuntimeError(f"Brevo returned HTTP {response.status}")
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:500]
+        raise RuntimeError(f"Brevo email API returned HTTP {exc.code}: {detail}") from exc
 
 @app.after_request
 def cors_headers(response):
